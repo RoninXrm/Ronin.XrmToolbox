@@ -1,12 +1,11 @@
 ﻿using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("WebResourceMapper")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyDescription("XrmToolBox plugin to map Dataverse web resources to local files and manage bulk download, upload, update, and publish workflows.")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("RoninXrm")]
 [assembly: AssemblyProduct("WebResourceMapper")]

@@ -1,6 +1,6 @@
-﻿namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.UI
 {
-    partial class WebResourceMapperController
+    partial class WebResourceMapperControl
     {
         private System.ComponentModel.IContainer components = null;
 
@@ -17,11 +17,13 @@
 
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(WebResourceMapperController));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(WebResourceMapperControl));
             this.toolStripMenu = new System.Windows.Forms.ToolStrip();
             this.tsbClose = new System.Windows.Forms.ToolStripButton();
             this.pnlTop = new System.Windows.Forms.Panel();
             this.btnLoadWebResources = new System.Windows.Forms.Button();
+            this.cmbTypeFilter = new System.Windows.Forms.ComboBox();
+            this.lblTypeFilter = new System.Windows.Forms.Label();
             this.cmbSolutions = new System.Windows.Forms.ComboBox();
             this.lblSolutions = new System.Windows.Forms.Label();
             this.pnlRootFolder = new System.Windows.Forms.Panel();
@@ -33,7 +35,9 @@
             this.btnBrowseRootFolder = new System.Windows.Forms.Button();
             this.txtRootFolder = new System.Windows.Forms.TextBox();
             this.lblRootFolder = new System.Windows.Forms.Label();
+            this.splitContainer = new System.Windows.Forms.SplitContainer();
             this.dgvWebResources = new System.Windows.Forms.DataGridView();
+            this.txtLog = new System.Windows.Forms.RichTextBox();
             this.colSelected = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDisplayName = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -44,6 +48,10 @@
             this.pnlTop.SuspendLayout();
             this.pnlRootFolder.SuspendLayout();
             this.flpActions.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.splitContainer)).BeginInit();
+            this.splitContainer.Panel1.SuspendLayout();
+            this.splitContainer.Panel2.SuspendLayout();
+            this.splitContainer.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvWebResources)).BeginInit();
             this.SuspendLayout();
             // 
@@ -95,6 +103,27 @@
             this.btnLoadWebResources.UseVisualStyleBackColor = true;
             this.btnLoadWebResources.Click += new System.EventHandler(this.btnLoadWebResources_Click);
             // 
+            // cmbTypeFilter
+            // 
+            this.cmbTypeFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbTypeFilter.FormattingEnabled = true;
+            this.cmbTypeFilter.Location = new System.Drawing.Point(83, 33);
+            this.cmbTypeFilter.Margin = new System.Windows.Forms.Padding(2);
+            this.cmbTypeFilter.Name = "cmbTypeFilter";
+            this.cmbTypeFilter.Size = new System.Drawing.Size(190, 21);
+            this.cmbTypeFilter.TabIndex = 5;
+            this.cmbTypeFilter.SelectedIndexChanged += new System.EventHandler(this.cmbTypeFilter_SelectedIndexChanged);
+            // 
+            // lblTypeFilter
+            // 
+            this.lblTypeFilter.AutoSize = true;
+            this.lblTypeFilter.Location = new System.Drawing.Point(7, 36);
+            this.lblTypeFilter.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.lblTypeFilter.Name = "lblTypeFilter";
+            this.lblTypeFilter.Size = new System.Drawing.Size(72, 13);
+            this.lblTypeFilter.TabIndex = 4;
+            this.lblTypeFilter.Text = "Filter by Type";
+            // 
             // cmbSolutions
             // 
             this.cmbSolutions.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
@@ -102,7 +131,7 @@
             this.cmbSolutions.Location = new System.Drawing.Point(56, 7);
             this.cmbSolutions.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.cmbSolutions.Name = "cmbSolutions";
-            this.cmbSolutions.Size = new System.Drawing.Size(608, 21);
+            this.cmbSolutions.Size = new System.Drawing.Size(429, 21);
             this.cmbSolutions.TabIndex = 1;
             // 
             // lblSolutions
@@ -118,6 +147,8 @@
             // pnlRootFolder
             // 
             this.pnlRootFolder.Controls.Add(this.flpActions);
+            this.pnlRootFolder.Controls.Add(this.cmbTypeFilter);
+            this.pnlRootFolder.Controls.Add(this.lblTypeFilter);
             this.pnlRootFolder.Controls.Add(this.btnBrowseRootFolder);
             this.pnlRootFolder.Controls.Add(this.txtRootFolder);
             this.pnlRootFolder.Controls.Add(this.lblRootFolder);
@@ -126,7 +157,7 @@
             this.pnlRootFolder.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.pnlRootFolder.Name = "pnlRootFolder";
             this.pnlRootFolder.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.pnlRootFolder.Size = new System.Drawing.Size(800, 56);
+            this.pnlRootFolder.Size = new System.Drawing.Size(800, 64);
             this.pnlRootFolder.TabIndex = 2;
             // 
             // flpActions
@@ -134,15 +165,15 @@
             this.flpActions.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.flpActions.AutoSize = true;
             this.flpActions.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-            this.flpActions.Controls.Add(this.btnUpdateSelected);
+            this.flpActions.Controls.Add(this.btnResetAutoMap);
             this.flpActions.Controls.Add(this.btnDownloadSelected);
             this.flpActions.Controls.Add(this.btnUploadNew);
-            this.flpActions.Controls.Add(this.btnResetAutoMap);
-            this.flpActions.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-            this.flpActions.Location = new System.Drawing.Point(301, 30);
+            this.flpActions.Controls.Add(this.btnUpdateSelected);
+            this.flpActions.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
+            this.flpActions.Location = new System.Drawing.Point(301, 31);
             this.flpActions.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.flpActions.Name = "flpActions";
-            this.flpActions.Size = new System.Drawing.Size(494, 23);
+            this.flpActions.Size = new System.Drawing.Size(494, 30);
             this.flpActions.TabIndex = 6;
             this.flpActions.WrapContents = false;
             // 
@@ -150,12 +181,12 @@
             // 
             this.btnUpdateSelected.AutoSize = true;
             this.btnUpdateSelected.Image = ((System.Drawing.Image)(resources.GetObject("btnUpdateSelected.Image")));
-            this.btnUpdateSelected.Location = new System.Drawing.Point(373, 0);
+            this.btnUpdateSelected.Location = new System.Drawing.Point(369, 0);
             this.btnUpdateSelected.Margin = new System.Windows.Forms.Padding(3, 0, 0, 0);
-            this.btnUpdateSelected.MinimumSize = new System.Drawing.Size(0, 20);
+            this.btnUpdateSelected.MinimumSize = new System.Drawing.Size(0, 30);
             this.btnUpdateSelected.Name = "btnUpdateSelected";
-            this.btnUpdateSelected.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.btnUpdateSelected.Size = new System.Drawing.Size(121, 23);
+            this.btnUpdateSelected.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);
+            this.btnUpdateSelected.Size = new System.Drawing.Size(125, 30);
             this.btnUpdateSelected.TabIndex = 5;
             this.btnUpdateSelected.Text = "Update Selected";
             this.btnUpdateSelected.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -166,7 +197,7 @@
             // 
             this.btnDownloadSelected.AutoSize = true;
             this.btnDownloadSelected.Image = ((System.Drawing.Image)(resources.GetObject("btnDownloadSelected.Image")));
-            this.btnDownloadSelected.Location = new System.Drawing.Point(236, 0);
+            this.btnDownloadSelected.Location = new System.Drawing.Point(130, 0);
             this.btnDownloadSelected.Margin = new System.Windows.Forms.Padding(3, 0, 0, 0);
             this.btnDownloadSelected.MinimumSize = new System.Drawing.Size(0, 20);
             this.btnDownloadSelected.Name = "btnDownloadSelected";
@@ -182,12 +213,12 @@
             // 
             this.btnUploadNew.AutoSize = true;
             this.btnUploadNew.Image = ((System.Drawing.Image)(resources.GetObject("btnUploadNew.Image")));
-            this.btnUploadNew.Location = new System.Drawing.Point(133, 0);
-            this.btnUploadNew.Margin = new System.Windows.Forms.Padding(3, 0, 0, 0);
-            this.btnUploadNew.MinimumSize = new System.Drawing.Size(0, 20);
+            this.btnUploadNew.Location = new System.Drawing.Point(267, 0);
+            this.btnUploadNew.Margin = new System.Windows.Forms.Padding(16, 0, 0, 0);
+            this.btnUploadNew.MinimumSize = new System.Drawing.Size(0, 30);
             this.btnUploadNew.Name = "btnUploadNew";
-            this.btnUploadNew.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
-            this.btnUploadNew.Size = new System.Drawing.Size(100, 23);
+            this.btnUploadNew.Padding = new System.Windows.Forms.Padding(6, 2, 6, 2);
+            this.btnUploadNew.Size = new System.Drawing.Size(104, 30);
             this.btnUploadNew.TabIndex = 4;
             this.btnUploadNew.Text = "Upload New";
             this.btnUploadNew.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
@@ -199,7 +230,7 @@
             this.btnResetAutoMap.AutoSize = true;
             this.btnResetAutoMap.Image = ((System.Drawing.Image)(resources.GetObject("btnResetAutoMap.Image")));
             this.btnResetAutoMap.Location = new System.Drawing.Point(3, 0);
-            this.btnResetAutoMap.Margin = new System.Windows.Forms.Padding(3, 0, 0, 0);
+            this.btnResetAutoMap.Margin = new System.Windows.Forms.Padding(0, 0, 0, 0);
             this.btnResetAutoMap.MinimumSize = new System.Drawing.Size(0, 20);
             this.btnResetAutoMap.Name = "btnResetAutoMap";
             this.btnResetAutoMap.Padding = new System.Windows.Forms.Padding(4, 0, 4, 0);
@@ -246,6 +277,24 @@
             this.lblRootFolder.TabIndex = 0;
             this.lblRootFolder.Text = "Root folder";
             // 
+            // splitContainer
+            // 
+            this.splitContainer.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitContainer.Location = new System.Drawing.Point(0, 121);
+            this.splitContainer.Name = "splitContainer";
+            this.splitContainer.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            // 
+            // splitContainer.Panel1
+            // 
+            this.splitContainer.Panel1.Controls.Add(this.dgvWebResources);
+            // 
+            // splitContainer.Panel2
+            // 
+            this.splitContainer.Panel2.Controls.Add(this.txtLog);
+            this.splitContainer.Size = new System.Drawing.Size(800, 342);
+            this.splitContainer.SplitterDistance = 238;
+            this.splitContainer.TabIndex = 3;
+            // 
             // dgvWebResources
             // 
             this.dgvWebResources.AllowUserToAddRows = false;
@@ -259,14 +308,23 @@
             this.colLocalFilePath,
             this.colBrowseFile});
             this.dgvWebResources.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvWebResources.Location = new System.Drawing.Point(0, 113);
-            this.dgvWebResources.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.dgvWebResources.Location = new System.Drawing.Point(0, 0);
+            this.dgvWebResources.Margin = new System.Windows.Forms.Padding(2);
             this.dgvWebResources.Name = "dgvWebResources";
-            this.dgvWebResources.RowHeadersWidth = 62;
+            this.dgvWebResources.RowHeadersWidth = 24;
             this.dgvWebResources.RowTemplate.Height = 28;
-            this.dgvWebResources.Size = new System.Drawing.Size(800, 342);
-            this.dgvWebResources.TabIndex = 3;
+            this.dgvWebResources.Size = new System.Drawing.Size(800, 238);
+            this.dgvWebResources.TabIndex = 0;
             this.dgvWebResources.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvWebResources_CellContentClick);
+            // 
+            // txtLog
+            // 
+            this.txtLog.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtLog.Location = new System.Drawing.Point(0, 0);
+            this.txtLog.Name = "txtLog";
+            this.txtLog.Size = new System.Drawing.Size(800, 100);
+            this.txtLog.TabIndex = 0;
+            this.txtLog.Text = "";
             // 
             // colSelected
             // 
@@ -291,7 +349,7 @@
             this.colDisplayName.HeaderText = "Display Name";
             this.colDisplayName.MinimumWidth = 8;
             this.colDisplayName.Name = "colDisplayName";
-            this.colDisplayName.ReadOnly = true;
+            this.colDisplayName.ReadOnly = false;
             this.colDisplayName.Width = 210;
             // 
             // colType
@@ -320,21 +378,21 @@
             this.colBrowseFile.UseColumnTextForButtonValue = true;
             this.colBrowseFile.Width = 70;
             // 
-            // WebResourceMapperController
+            // WebResourceMapperControl
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.Controls.Add(this.dgvWebResources);
+            this.Controls.Add(this.splitContainer);
             this.Controls.Add(this.pnlRootFolder);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.toolStripMenu);
             this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.Name = "WebResourceMapperController";
+            this.Name = "WebResourceMapperControl";
             this.PluginIcon = ((System.Drawing.Icon)(resources.GetObject("$this.PluginIcon")));
             this.Size = new System.Drawing.Size(800, 455);
             this.TabIcon = ((System.Drawing.Image)(resources.GetObject("$this.TabIcon")));
-            this.OnCloseTool += new System.EventHandler(this.MyPluginControl_OnCloseTool);
-            this.Load += new System.EventHandler(this.MyPluginControl_Load);
+            this.OnCloseTool += new System.EventHandler(this.WebResourceMapperControl_OnCloseTool);
+            this.Load += new System.EventHandler(this.WebResourceMapperControl_Load);
             this.toolStripMenu.ResumeLayout(false);
             this.toolStripMenu.PerformLayout();
             this.pnlTop.ResumeLayout(false);
@@ -343,6 +401,10 @@
             this.pnlRootFolder.PerformLayout();
             this.flpActions.ResumeLayout(false);
             this.flpActions.PerformLayout();
+            this.splitContainer.Panel1.ResumeLayout(false);
+            this.splitContainer.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitContainer)).EndInit();
+            this.splitContainer.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvWebResources)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -362,11 +424,15 @@
         private System.Windows.Forms.TextBox txtRootFolder;
         private System.Windows.Forms.Label lblRootFolder;
         private System.Windows.Forms.Button btnLoadWebResources;
+        private System.Windows.Forms.ComboBox cmbTypeFilter;
+        private System.Windows.Forms.Label lblTypeFilter;
         private System.Windows.Forms.Button btnDownloadSelected;
         private System.Windows.Forms.Button btnUploadNew;
         private System.Windows.Forms.Button btnUpdateSelected;
         private System.Windows.Forms.Button btnResetAutoMap;
+        private System.Windows.Forms.SplitContainer splitContainer;
         private System.Windows.Forms.DataGridView dgvWebResources;
+        private System.Windows.Forms.RichTextBox txtLog;
         private System.Windows.Forms.DataGridViewCheckBoxColumn colSelected;
         private System.Windows.Forms.DataGridViewTextBoxColumn colName;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDisplayName;
@@ -375,3 +441,4 @@
         private System.Windows.Forms.DataGridViewButtonColumn colBrowseFile;
     }
 }
+

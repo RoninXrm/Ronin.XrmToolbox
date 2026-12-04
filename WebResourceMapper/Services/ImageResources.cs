@@ -2,7 +2,7 @@ using System.Drawing;
 using System.IO;
 using System.Reflection;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.Services
 {
     internal static class ImageResources
     {
@@ -32,3 +32,4 @@ namespace Ronin.XrmToolbox
         }
     }
 }
+

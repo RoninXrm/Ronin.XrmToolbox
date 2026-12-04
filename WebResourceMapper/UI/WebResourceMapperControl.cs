@@ -1,4 +1,4 @@
-﻿using McTools.Xrm.Connection;
+using McTools.Xrm.Connection;
 using Microsoft.Xrm.Sdk;
 using System;
 using System.Collections.Generic;
@@ -6,25 +6,33 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using Ronin.XrmToolbox.WebResourceMapper.Logging;
+using Ronin.XrmToolbox.WebResourceMapper.Models;
+using Ronin.XrmToolbox.WebResourceMapper.Services;
 using XrmToolBox.Extensibility;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.UI
 {
-    public partial class WebResourceMapperController : PluginControlBase
+    public partial class WebResourceMapperControl : PluginControlBase
     {
         private Settings mySettings;
         private readonly BindingList<WebResourceRow> webResourceRows = new BindingList<WebResourceRow>();
         private readonly DataverseWebResourceService dataverseService = new DataverseWebResourceService();
         private readonly WebResourceFileService fileService = new WebResourceFileService();
+        private readonly ILogger logger;
+
+        private const string AllTypesFilter = "(All)";
 
         private string currentOrganizationUrl;
         private string currentSolutionUniqueName;
 
-        public WebResourceMapperController()
+        public WebResourceMapperControl()
         {
             InitializeComponent();
+            logger = new TextBoxLogger(txtLog);
             dgvWebResources.AutoGenerateColumns = false;
             dgvWebResources.DataSource = webResourceRows;
+            dgvWebResources.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithoutHeaderText;
 
             pnlTop.Resize += (s, e) => SyncTopPanelLayout();
             pnlRootFolder.Resize += (s, e) => SyncRootFolderPanelLayout();
@@ -32,20 +40,22 @@ namespace Ronin.XrmToolbox
             btnBrowseRootFolder.SizeChanged += (s, e) => SyncRootFolderPanelLayout();
             flpActions.SizeChanged += (s, e) => SyncRootFolderPanelLayout();
             cmbSolutions.SelectedIndexChanged += cmbSolutions_SelectedIndexChanged;
+            dgvWebResources.KeyDown += dgvWebResources_KeyDown;
+            InitializeTypeFilter();
         }
 
         // ── Lifecycle ────────────────────────────────────────────────────────────
 
-        private void MyPluginControl_Load(object sender, EventArgs e)
+        private void WebResourceMapperControl_Load(object sender, EventArgs e)
         {
             if (!SettingsManager.Instance.TryLoad(GetType(), out mySettings))
             {
                 mySettings = new Settings();
-                LogWarning("Settings not found => a new settings file has been created!");
+                logger.LogWarning("Settings not found => a new settings file has been created!");
             }
             else
             {
-                LogInfo("Settings found and loaded");
+                logger.Log("Settings found and loaded");
             }
 
             if (Service != null)
@@ -54,7 +64,7 @@ namespace Ronin.XrmToolbox
             }
         }
 
-        private void MyPluginControl_OnCloseTool(object sender, EventArgs e)
+        private void WebResourceMapperControl_OnCloseTool(object sender, EventArgs e)
         {
             SaveCurrentMappings();
             SettingsManager.Instance.Save(GetType(), mySettings);
@@ -74,7 +84,7 @@ namespace Ronin.XrmToolbox
                 }
 
                 txtRootFolder.Text = string.Empty;
-                LogInfo("Connection has changed to: {0}", currentOrganizationUrl);
+                logger.Log("Connection has changed to: {0}", currentOrganizationUrl);
             }
 
             if (newService != null)
@@ -100,6 +110,17 @@ namespace Ronin.XrmToolbox
             btnBrowseRootFolder.Left = panelRight - btnBrowseRootFolder.Width;
             txtRootFolder.Width = btnBrowseRootFolder.Left - margin - txtRootFolder.Left;
             flpActions.Left = panelRight - flpActions.Width;
+
+            lblTypeFilter.Top = flpActions.Top + ((flpActions.Height - lblTypeFilter.Height) / 2);
+            cmbTypeFilter.Top = flpActions.Top + ((flpActions.Height - cmbTypeFilter.Height) / 2);
+
+            int maxFilterRight = flpActions.Left - (margin * 2);
+            int desiredFilterRight = cmbTypeFilter.Left + cmbTypeFilter.Width;
+            if (desiredFilterRight > maxFilterRight)
+            {
+                cmbTypeFilter.Left = Math.Max(lblTypeFilter.Right + margin, maxFilterRight - cmbTypeFilter.Width);
+            }
+            lblTypeFilter.Left = Math.Max(7, cmbTypeFilter.Left - margin - lblTypeFilter.Width);
         }
 
         // ── UI event handlers ────────────────────────────────────────────────────
@@ -136,6 +157,11 @@ namespace Ronin.XrmToolbox
         private void txtRootFolder_TextChanged(object sender, EventArgs e)
         {
             SaveRootFolder();
+        }
+
+        private void cmbTypeFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyTypeFilter();
         }
 
         private void btnDownloadSelected_Click(object sender, EventArgs e)
@@ -194,6 +220,119 @@ namespace Ronin.XrmToolbox
                 {
                     row.LocalFilePath = fileService.MakeRelativePath(openFile.FileName, root) ?? openFile.FileName;
                     dgvWebResources.Refresh();
+                }
+            }
+        }
+
+        private void dgvWebResources_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!e.Control || e.KeyCode != Keys.C)
+            {
+                return;
+            }
+
+            var selectedNames = dgvWebResources.SelectedCells
+                .Cast<DataGridViewCell>()
+                .Where(c => c.OwningColumn == colName && c.Value != null)
+                .Select(c => c.Value.ToString())
+                .Distinct()
+                .ToList();
+
+            if (selectedNames.Count == 0
+                && dgvWebResources.CurrentCell != null
+                && dgvWebResources.CurrentCell.OwningColumn == colName
+                && dgvWebResources.CurrentCell.Value != null)
+            {
+                selectedNames.Add(dgvWebResources.CurrentCell.Value.ToString());
+            }
+
+            if (selectedNames.Count == 0)
+            {
+                return;
+            }
+
+            Clipboard.SetText(string.Join(Environment.NewLine, selectedNames));
+            logger.Log("Copied {0} web resource name value(s) to clipboard", selectedNames.Count);
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+        }
+
+        private void InitializeTypeFilter()
+        {
+            cmbTypeFilter.BeginUpdate();
+            cmbTypeFilter.Items.Clear();
+            cmbTypeFilter.Items.Add(AllTypesFilter);
+            cmbTypeFilter.SelectedIndex = 0;
+            cmbTypeFilter.EndUpdate();
+        }
+
+        private void RefreshTypeFilterOptions(IEnumerable<WebResourceRow> rows)
+        {
+            var selected = cmbTypeFilter.SelectedItem as string;
+            var types = (rows ?? Enumerable.Empty<WebResourceRow>())
+                .Select(r => r.TypeLabel)
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(t => t)
+                .ToList();
+
+            cmbTypeFilter.BeginUpdate();
+            cmbTypeFilter.Items.Clear();
+            cmbTypeFilter.Items.Add(AllTypesFilter);
+            foreach (var type in types)
+            {
+                cmbTypeFilter.Items.Add(type);
+            }
+
+            if (!string.IsNullOrWhiteSpace(selected) && cmbTypeFilter.Items.Contains(selected))
+            {
+                cmbTypeFilter.SelectedItem = selected;
+            }
+            else
+            {
+                cmbTypeFilter.SelectedIndex = 0;
+            }
+            cmbTypeFilter.EndUpdate();
+
+            ApplyTypeFilter();
+        }
+
+        private void ApplyTypeFilter()
+        {
+            if (dgvWebResources.Rows.Count == 0)
+            {
+                return;
+            }
+
+            var selectedType = cmbTypeFilter.SelectedItem as string;
+            var showAll = string.IsNullOrWhiteSpace(selectedType)
+                || string.Equals(selectedType, AllTypesFilter, StringComparison.OrdinalIgnoreCase);
+
+            var currencyManager = BindingContext[dgvWebResources.DataSource] as CurrencyManager;
+
+            try
+            {
+                currencyManager?.SuspendBinding();
+
+                foreach (DataGridViewRow row in dgvWebResources.Rows)
+                {
+                    if (row.DataBoundItem is WebResourceRow model)
+                    {
+                        row.Visible = showAll || string.Equals(model.TypeLabel, selectedType, StringComparison.OrdinalIgnoreCase);
+                    }
+                }
+            }
+            finally
+            {
+                currencyManager?.ResumeBinding();
+            }
+
+            if (dgvWebResources.CurrentRow == null || !dgvWebResources.CurrentRow.Visible)
+            {
+                var firstVisible = dgvWebResources.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => r.Visible);
+                if (firstVisible != null)
+                {
+                    dgvWebResources.CurrentCell = firstVisible.Cells[colName.Index];
                 }
             }
         }
@@ -367,7 +506,7 @@ namespace Ronin.XrmToolbox
         {
             if (Service == null)
             {
-                LogWarning("Not connected. Please connect to a Dataverse environment first.");
+                logger.LogWarning("Not connected. Please connect to a Dataverse environment first.");
                 return;
             }
 
@@ -382,7 +521,7 @@ namespace Ronin.XrmToolbox
                 {
                     if (args.Error != null)
                     {
-                        LogError(args.Error.ToString());
+                        logger.LogError(args.Error.ToString());
                         MessageBox.Show(args.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
@@ -391,7 +530,7 @@ namespace Ronin.XrmToolbox
                     cmbSolutions.DataSource = solutions ?? new List<SolutionListItem>();
                     cmbSolutions.DisplayMember = nameof(SolutionListItem.DisplayName);
                     cmbSolutions.ValueMember = nameof(SolutionListItem.Id);
-                    LogInfo("Loaded {0} unmanaged solution(s)", cmbSolutions.Items.Count);
+                    logger.Log("Loaded {0} unmanaged solution(s)", cmbSolutions.Items.Count);
                 }
             });
         }
@@ -400,7 +539,7 @@ namespace Ronin.XrmToolbox
         {
             if (Service == null)
             {
-                LogWarning("Not connected. Please connect to a Dataverse environment first.");
+                logger.LogWarning("Not connected. Please connect to a Dataverse environment first.");
                 return;
             }
 
@@ -425,7 +564,7 @@ namespace Ronin.XrmToolbox
                 {
                     if (args.Error != null)
                     {
-                        LogError(args.Error.ToString());
+                        logger.LogError(args.Error.ToString());
                         MessageBox.Show(args.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
@@ -440,8 +579,9 @@ namespace Ronin.XrmToolbox
                     RestoreMappings();
                     TryInferAndPersistDeclinedPrefix(webResourceRows.ToList(), selectedSolution);
                     fileService.AutoMapRowsByRootFolder(webResourceRows, txtRootFolder.Text, GetCurrentDeclinedPrefixTokens());
+                    RefreshTypeFilterOptions(webResourceRows);
                     dgvWebResources.Refresh();
-                    LogInfo("Loaded {0} web resource(s) for solution {1}", webResourceRows.Count, selectedSolution.DisplayName);
+                    logger.Log("Loaded {0} web resource(s) for solution {1}", webResourceRows.Count, selectedSolution.DisplayName);
                 }
             });
         }
@@ -490,13 +630,13 @@ namespace Ronin.XrmToolbox
                 {
                     if (args.Error != null)
                     {
-                        LogError(args.Error.ToString());
+                        logger.LogError(args.Error.ToString());
                         MessageBox.Show(args.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
                     dgvWebResources.Refresh();
-                    LogInfo("Download completed for {0} selected web resource(s)", selectedRows.Count);
+                    logger.Log("Download completed for {0} selected web resource(s)", selectedRows.Count);
                 }
             });
         }
@@ -625,7 +765,7 @@ namespace Ronin.XrmToolbox
             {
                 declinedPrefixes.Add(prefixToken);
                 solutionSettings.DeclinedPublisherPrefixFolders = declinedPrefixes;
-                LogInfo("Auto-detected and persisted declined prefix: {0}", prefixToken);
+                logger.Log("Auto-detected and persisted declined prefix: {0}", prefixToken);
             }
         }
 
@@ -656,7 +796,7 @@ namespace Ronin.XrmToolbox
         {
             if (Service == null)
             {
-                LogWarning("Not connected. Please connect to a Dataverse environment first.");
+                logger.LogWarning("Not connected. Please connect to a Dataverse environment first.");
                 return;
             }
 
@@ -737,7 +877,7 @@ namespace Ronin.XrmToolbox
                 {
                     if (args.Error != null)
                     {
-                        LogError(args.Error.ToString());
+                        logger.LogError(args.Error.ToString());
                         MessageBox.Show(args.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
@@ -746,10 +886,11 @@ namespace Ronin.XrmToolbox
                     if (newRow != null)
                     {
                         webResourceRows.Add(newRow);
+                        RefreshTypeFilterOptions(webResourceRows);
                     }
 
                     dgvWebResources.Refresh();
-                    LogInfo("Uploaded new web resource '{0}' from file {1}", webResourceName, selectedFile);
+                    logger.Log("Uploaded new web resource '{0}' from file {1}", webResourceName, selectedFile);
                 }
             });
         }
@@ -758,7 +899,7 @@ namespace Ronin.XrmToolbox
         {
             if (Service == null)
             {
-                LogWarning("Not connected. Please connect to a Dataverse environment first.");
+                logger.LogWarning("Not connected. Please connect to a Dataverse environment first.");
                 return;
             }
 
@@ -786,13 +927,13 @@ namespace Ronin.XrmToolbox
                         var absolutePath = fileService.GetAbsolutePath(row.LocalFilePath, txtRootFolder.Text);
                         if (!File.Exists(absolutePath))
                         {
-                            LogWarning("File not found for web resource {0}: {1}", row.Name, absolutePath);
+                            logger.LogWarning("File not found for web resource {0}: {1}", row.Name, absolutePath);
                             continue;
                         }
 
                         var bytes = fileService.ReadAllBytesAsync(absolutePath).GetAwaiter().GetResult();
                         var contentBase64 = Convert.ToBase64String(bytes);
-                        dataverseService.UpdateWebResourceContent(Service, row.WebResourceId, contentBase64);
+                        dataverseService.UpdateWebResource(Service, row.WebResourceId, contentBase64, row.DisplayName);
                         row.ContentBase64 = contentBase64;
                         updatedIds.Add(row.WebResourceId);
                     }
@@ -804,13 +945,13 @@ namespace Ronin.XrmToolbox
                 {
                     if (args.Error != null)
                     {
-                        LogError(args.Error.ToString());
+                        logger.LogError(args.Error.ToString());
                         MessageBox.Show(args.Error.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
                     var updatedCount = args.Result is int count ? count : 0;
-                    LogInfo("Updated and published {0} web resource(s)", updatedCount);
+                    logger.Log("Updated and published {0} web resource(s)", updatedCount);
                 }
             });
         }
@@ -836,8 +977,9 @@ namespace Ronin.XrmToolbox
             var selectedSolution = cmbSolutions.SelectedItem as SolutionListItem;
             TryInferAndPersistDeclinedPrefix(webResourceRows.ToList(), selectedSolution);
             fileService.AutoMapRowsByRootFolder(webResourceRows, txtRootFolder.Text, GetCurrentDeclinedPrefixTokens());
+            ApplyTypeFilter();
             dgvWebResources.Refresh();
-            LogInfo("Reset mappings and auto-mapped {0} web resource row(s)", webResourceRows.Count);
+            logger.Log("Reset mappings and auto-mapped {0} web resource row(s)", webResourceRows.Count);
         }
 
         private IEnumerable<string> GetCurrentDeclinedPrefixTokens()
@@ -861,3 +1003,4 @@ namespace Ronin.XrmToolbox
         }
     }
 }
+

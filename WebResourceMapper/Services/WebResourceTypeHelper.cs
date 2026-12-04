@@ -1,4 +1,4 @@
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.Services
 {
     public static class WebResourceTypeHelper
     {
@@ -59,3 +59,4 @@ namespace Ronin.XrmToolbox
         }
     }
 }
+

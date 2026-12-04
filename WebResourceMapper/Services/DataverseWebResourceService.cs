@@ -4,8 +4,9 @@ using Microsoft.Xrm.Sdk.Query;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Ronin.XrmToolbox.WebResourceMapper.Models;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.Services
 {
     public class DataverseWebResourceService
     {
@@ -101,10 +102,11 @@ namespace Ronin.XrmToolbox
             service.Execute(addToSolution);
         }
 
-        public void UpdateWebResourceContent(IOrganizationService service, Guid webResourceId, string contentBase64)
+        public void UpdateWebResource(IOrganizationService service, Guid webResourceId, string contentBase64, string displayName)
         {
             var update = new Entity("webresource", webResourceId);
             update["content"] = contentBase64;
+            update["displayname"] = displayName;
             service.Update(update);
         }
 
@@ -147,3 +149,4 @@ namespace Ronin.XrmToolbox
         }
     }
 }
+

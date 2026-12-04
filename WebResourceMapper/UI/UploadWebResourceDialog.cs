@@ -3,7 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.UI
 {
     /// <summary>
     /// Modal dialog for confirming the name and display name of a new web resource before upload.
@@ -131,3 +131,4 @@ namespace Ronin.XrmToolbox
         }
     }
 }
+
