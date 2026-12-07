@@ -35,7 +35,7 @@ namespace Ronin.XrmToolbox.UserLocaleManager.Services
                     Conditions =
                     {
                         new ConditionExpression("isdisabled", ConditionOperator.Equal, false),
-                        new ConditionExpression("isintegration", ConditionOperator.Equal, false),
+                        new ConditionExpression("isintegrationuser", ConditionOperator.Equal, false),
                         new ConditionExpression("accessmode", ConditionOperator.NotEqual, 3) // exclude non-interactive/support
                     }
                 },
