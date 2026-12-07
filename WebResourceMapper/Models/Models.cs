@@ -1,6 +1,6 @@
 using System;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.Models
 {
     public class SolutionListItem
     {
@@ -22,3 +22,4 @@ namespace Ronin.XrmToolbox
         public string ContentBase64 { get; set; }
     }
 }
+

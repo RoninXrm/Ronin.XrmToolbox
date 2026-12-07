@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.Models
 {
     /// <summary>
     /// Plugin settings. XML serializable.

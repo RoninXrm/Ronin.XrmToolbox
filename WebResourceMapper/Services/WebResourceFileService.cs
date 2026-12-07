@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Ronin.XrmToolbox.WebResourceMapper.Models;
 
-namespace Ronin.XrmToolbox
+namespace Ronin.XrmToolbox.WebResourceMapper.Services
 {
     public class WebResourceFileService
     {
@@ -184,3 +185,4 @@ namespace Ronin.XrmToolbox
         }
     }
 }
+
