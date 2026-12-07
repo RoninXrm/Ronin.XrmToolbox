@@ -23,7 +23,7 @@ namespace Ronin.XrmToolbox.UserLocaleManager.Services
             _cache = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
                 .GroupBy(c => c.LCID)
                 .Select(g => g.First())
-                .Where(c => c.LCID > 0)
+                .Where(c => c.LCID > 0 && c.LCID != 0x1000) // Exclude LOCALE_CUSTOM_UNSPECIFIED.
                 .Select(c => new LocaleOption
                 {
                     LocaleId = c.LCID,
