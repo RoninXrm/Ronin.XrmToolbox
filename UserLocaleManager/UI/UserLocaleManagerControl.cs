@@ -410,6 +410,7 @@ namespace Ronin.XrmToolbox.UserLocaleManager.UI
                         {
                             item.Model.CurrentLocaleId = item.NewCode;
                             item.Model.CurrentLocaleName = item.NewName;
+                            item.Model.NewLocaleId = item.NewCode;
                             _logger?.Log($"Updated {item.Model.FullName}: {item.OldName} → {item.NewName}");
                         }
                         else
