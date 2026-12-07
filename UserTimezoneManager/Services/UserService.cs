@@ -101,17 +101,31 @@ namespace Ronin.XrmToolbox.UserTimezoneManager.Services
             var settings = service.RetrieveMultiple(settingsQuery).Entities
                 .ToDictionary(s => s.GetAttributeValue<Guid>("systemuserid"), s => s.GetAttributeValue<int>("timezonecode"));
 
+            var detailsQuery = new QueryExpression("systemuser")
+            {
+                ColumnSet = new ColumnSet("systemuserid", "fullname", "internalemailaddress")
+            };
+            detailsQuery.Criteria.AddCondition("systemuserid", ConditionOperator.In, userIds.Cast<object>().ToArray());
+
+            var userDetails = service.RetrieveMultiple(detailsQuery).Entities
+                .ToDictionary(u => u.Id, u => u);
+
             var models = new List<UserTimezoneModel>(users.Count);
             foreach (var user in users)
             {
                 var userId = user.Id;
                 settings.TryGetValue(userId, out int timezoneCode);
+                userDetails.TryGetValue(userId, out Entity detail);
 
                 var model = new UserTimezoneModel
                 {
                     UserId = userId,
-                    FullName = user.GetAttributeValue<string>("fullname") ?? string.Empty,
-                    EmailAddress = user.GetAttributeValue<string>("internalemailaddress") ?? string.Empty,
+                    FullName = detail?.GetAttributeValue<string>("fullname")
+                        ?? user.GetAttributeValue<string>("fullname")
+                        ?? string.Empty,
+                    EmailAddress = detail?.GetAttributeValue<string>("internalemailaddress")
+                        ?? user.GetAttributeValue<string>("internalemailaddress")
+                        ?? string.Empty,
                     CurrentTimezoneCode = timezoneCode,
                     CurrentTimezoneName = _timezoneService.GetDisplayName(timezoneCode),
                     NewTimezoneCode = timezoneCode
