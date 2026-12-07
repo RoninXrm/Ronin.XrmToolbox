@@ -111,16 +111,17 @@ namespace Ronin.XrmToolbox.WebResourceMapper.UI
             txtRootFolder.Width = btnBrowseRootFolder.Left - margin - txtRootFolder.Left;
             flpActions.Left = panelRight - flpActions.Width;
 
-            lblTypeFilter.Top = flpActions.Top + ((flpActions.Height - lblTypeFilter.Height) / 2);
-            cmbTypeFilter.Top = flpActions.Top + ((flpActions.Height - cmbTypeFilter.Height) / 2);
+            int rowTop = Math.Max(txtRootFolder.Bottom, btnBrowseRootFolder.Bottom) + margin;
+            int rowHeight = Math.Max(flpActions.Height, Math.Max(lblTypeFilter.Height, cmbTypeFilter.Height));
+            lblTypeFilter.Left = 7;
+            cmbTypeFilter.Left = lblTypeFilter.Right + margin;
+            lblTypeFilter.Top = rowTop + ((rowHeight - lblTypeFilter.Height) / 2);
+            cmbTypeFilter.Top = rowTop + ((rowHeight - cmbTypeFilter.Height) / 2);
 
-            int maxFilterRight = flpActions.Left - (margin * 2);
-            int desiredFilterRight = cmbTypeFilter.Left + cmbTypeFilter.Width;
-            if (desiredFilterRight > maxFilterRight)
-            {
-                cmbTypeFilter.Left = Math.Max(lblTypeFilter.Right + margin, maxFilterRight - cmbTypeFilter.Width);
-            }
-            lblTypeFilter.Left = Math.Max(7, cmbTypeFilter.Left - margin - lblTypeFilter.Width);
+            flpActions.Top = cmbTypeFilter.Right + (margin * 2) <= flpActions.Left
+                ? rowTop
+                : rowTop + rowHeight + margin;
+            pnlRootFolder.Height = Math.Max(rowTop + rowHeight, flpActions.Bottom) + margin;
         }
 
         // ── UI event handlers ────────────────────────────────────────────────────
