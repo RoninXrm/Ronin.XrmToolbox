@@ -37,6 +37,10 @@ This project was vibe coded using GitHub Copilot. Credit for product ideas and w
    - **Upload New**
    - **Update Selected**
 
+## Screenshots
+
+![Web Resource Mapper Screenshot](ReadmeAssets/WebResourceMapperFullScreenshot.png)
+
 ## Notes
 
 - Mappings are stored as relative paths to the selected root folder.

@@ -388,9 +388,7 @@ namespace Ronin.XrmToolbox.WebResourceMapper.UI
             this.Controls.Add(this.toolStripMenu);
             this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "WebResourceMapperControl";
-            this.PluginIcon = ((System.Drawing.Icon)(resources.GetObject("$this.PluginIcon")));
             this.Size = new System.Drawing.Size(800, 455);
-            this.TabIcon = ((System.Drawing.Image)(resources.GetObject("$this.TabIcon")));
             this.OnCloseTool += new System.EventHandler(this.WebResourceMapperControl_OnCloseTool);
             this.Load += new System.EventHandler(this.WebResourceMapperControl_Load);
             this.toolStripMenu.ResumeLayout(false);

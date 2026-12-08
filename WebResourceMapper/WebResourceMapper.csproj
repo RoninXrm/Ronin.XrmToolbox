@@ -188,7 +188,6 @@
     <EmbeddedResource Include="Images\folder.png" />
     <EmbeddedResource Include="Images\greenplus16.png" />
     <EmbeddedResource Include="Images\icon16.png" />
-    <EmbeddedResource Include="Images\icon32.png" />
     <EmbeddedResource Include="Images\icon80.png" />
     <EmbeddedResource Include="Images\load16.png" />
     <EmbeddedResource Include="Images\upload16.png" />
