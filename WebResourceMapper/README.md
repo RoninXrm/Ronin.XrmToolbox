@@ -2,6 +2,8 @@
 
 Web Resource Mapper is an XrmToolBox plugin for mapping Dataverse web resources to local files and managing download, upload, update, and publish workflows in bulk.
 
+This project was inspired by [**D365 Developer Extensions / D365 Developer Tools**](https://github.com/tsharp/D365DeveloperExtensions) and its web resource workflow in Visual Studio. I wanted something that gave me that same kind of experience while working in **VS Code** instead of being tied to full Visual Studio.
+
 This project was vibe coded using GitHub Copilot. Credit for product ideas and workflow direction belongs to the project owner; implementation execution was handled through Copilot-assisted development.
 
 ## What it does
